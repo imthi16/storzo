@@ -128,14 +128,18 @@ def _():
     r = s3.list_objects_v2(Bucket=BUCKET, Prefix="p/", Delimiter="/")
     assert [c["Key"] for c in r["Contents"]] == ["p/1", "p/2", "p/3"], r
     assert [c["Prefix"] for c in r["CommonPrefixes"]] == ["p/sub/"]
-    keys, token = [], None
-    while True:
+    keys, token, seen = [], None, set()
+    for _page in range(10):  # 4 keys at MaxKeys=2 need 2 pages; 10 bounds a broken endpoint
         kw = {"ContinuationToken": token} if token else {}
         r = s3.list_objects_v2(Bucket=BUCKET, Prefix="p/", MaxKeys=2, **kw)
         keys += [c["Key"] for c in r.get("Contents", [])]
-        token = r.get("NextContinuationToken")
         if not r["IsTruncated"]:
             break
+        token = r.get("NextContinuationToken")
+        assert token and token not in seen, f"truncated page gave missing/repeated token: {token!r}"
+        seen.add(token)
+    else:
+        raise AssertionError("pagination did not finish in 10 pages")
     assert keys == ["p/1", "p/2", "p/3", "p/sub/4"], keys
 
 
@@ -158,6 +162,8 @@ def _():
     s3.upload_part(Bucket=BUCKET, Key="mp/aborted", UploadId=up, PartNumber=1, Body=b"x" * 1024)
     s3.abort_multipart_upload(Bucket=BUCKET, Key="mp/aborted", UploadId=up)
     expect_error(lambda: s3.head_object(Bucket=BUCKET, Key="mp/aborted"), "404", "NoSuchKey")
+    # a no-op abort also leaves no visible object; the upload id must actually be dead
+    expect_error(lambda: s3.list_parts(Bucket=BUCKET, Key="mp/aborted", UploadId=up), "NoSuchUpload")
 
 
 @check("presigned GET works without credentials")
@@ -194,18 +200,23 @@ def _():
     raise AssertionError("non-empty bucket was deleted; the engine must answer BucketNotEmpty/409")
 
 
-def cleanup():
-    try:
-        pager = s3.get_paginator("list_objects_v2")
-        for page in pager.paginate(Bucket=BUCKET):
-            for o in page.get("Contents", []):
-                s3.delete_object(Bucket=BUCKET, Key=o["Key"])
-        s3.delete_bucket(Bucket=BUCKET)
-    except Exception as e:  # noqa: BLE001
-        print(f"cleanup incomplete for {BUCKET}: {e}", file=sys.stderr)
+def empty_bucket():
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET):
+        for o in page.get("Contents", []):
+            s3.delete_object(Bucket=BUCKET, Key=o["Key"])
 
 
-cleanup()
+try:
+    empty_bucket()
+except Exception as e:  # noqa: BLE001
+    print(f"cleanup incomplete for {BUCKET}: {e}", file=sys.stderr)
+
+
+@check("bucket: delete empty bucket")
+def _():
+    s3.delete_bucket(Bucket=BUCKET)
+
+
 width = max(len(n) for n, *_ in results)
 failed = 0
 print(f"endpoint: {ENDPOINT}")
