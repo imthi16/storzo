@@ -9,9 +9,16 @@ checkout), `docs/SPEC-agent-gateway.md` (implemented), `docs/research/dedupe-num
 (this branch), and the shared four-branch API contract (revoke / issued-list / internal-revoked /
 cloud-connect endpoints).
 
-**Boundary that stays:** README/CLAUDE.md's "not a custom storage engine" line is unchanged.
-The own-engine spike is **not approved in writing**; this draft contains only a Phase 0
-conformance/fault-harness outline for it (§7), no engine design or implementation plan.
+**Update 2026-12-03:** the owner decided to build their own engine as a real product to replace
+SeaweedFS: Rust, single node first, with branching, provenance, semantic search and ML-artifact
+dedup built in. Phases and gates: the engine plan (Phase 0 harness → durable core → full S3 →
+branching/provenance → search → ML dedup → cutover). Phase 0 is `scripts/s3_conformance.py`.
+README/CLAUDE.md's "not a custom storage engine" line stays until Phase 1 passes its gate.
+Sections below that say "not approved" predate this decision.
+
+**Boundary that stays (pre-decision text):** README/CLAUDE.md's "not a custom storage engine" line is unchanged.
+The own-engine spike was **not approved in writing** when this was drafted; it contained only a Phase 0
+conformance/fault-harness outline (§7), no engine design or implementation plan.
 
 ## 1. Decisions already made (do not re-litigate)
 
