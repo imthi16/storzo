@@ -169,6 +169,8 @@ jobs:
         run: |
           pip install 'boto3==1.44.1'
           python scripts/gateway_e2e.py
+      - name: S3 conformance
+        run: python scripts/s3_conformance.py
       - name: Cloud Connect acceptance
         run: python scripts/cloud_connect_e2e.py
       - name: Playwright

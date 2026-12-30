@@ -105,11 +105,19 @@ from a LAN S3-compatible store — and understand that this re-opens SSRF risk.
 
 ## rclone version pin
 
-`backend/Dockerfile` pins **rclone v1.76.0** (`linux-amd64` zip) and verifies
-SHA-256 `b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7`,
-taken from the official `SHA256SUMS` at
-`https://downloads.rclone.org/v1.76.0/SHA256SUMS` (fetched and checked when
-2026-11-23; no `curl | sh`). Bump version + checksum together. v1.68.2 was replaced because its binary was built with Go 1.23.3 and CI's Trivy scan reported 58 stdlib CVEs (2 critical, 56 high) in it; v1.76.0 is built with Go 1.27.3. The SHA256SUMS file and the zip come from the same host, so the pin proves integrity against a changed download, not against a compromised release.
+`backend/Dockerfile` builds rclone from source commit
+`63e7cdf027ae093f520520b7a0e893b59ae2cbfa` (v1.76-stable plus the
+`golang.org/x/net` v0.64.0 update from rclone PR 10648) with Go 1.27.5.
+The source tarball SHA-256 is
+`f92dca4f1cbf8b9eaddc457436aaf82532851efbc44858f011853d965ecac825`,
+checked before the build (fetched 2026-12-30; no `curl | sh`).
+
+Official release v1.76.1 remains the latest published binary, built with Go
+1.27.5, but it still embeds `golang.org/x/net` v0.62.0 and fails CI Trivy for
+CVE-2026-97044. No later official rclone release is published. The source pin
+proves the downloaded commit archive matches the recorded checksum, not that
+GitHub or the module proxy is uncompromised. Return to an official zip pin
+when a release ships x/net 0.64.0 or later.
 
 ## Environment
 

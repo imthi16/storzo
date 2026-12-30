@@ -185,7 +185,7 @@ s3.get_object(Bucket="demo-images", Key="run-42/a.txt")   # 200
 s3.get_object(Bucket="demo-images", Key="run-43/a.txt")   # 403 AccessDenied
 ```
 
-To try the MCP server, build it with Go 1.26.11+ and pass the issued values as environment variables:
+To try the MCP server, build it with Go 1.26.12+ and pass the issued values as environment variables:
 
 ```bash
 cd gateway && go build -o storzo-mcp ./cmd/storzo-mcp
@@ -301,6 +301,7 @@ Open `http://localhost:8088`. Production deployment needs TLS ingress, external 
 | [Security checklist](docs/SECURITY_CHECKLIST.md) | Requirements before production exposure |
 | [Design system](DESIGN.md) | Colors, type, components and rules of the console UI (what the CSS actually ships) |
 | [Build verification](docs/BUILD_VERIFICATION.md) | Recorded checks and outstanding validation |
+| [SeaweedFS Phase 0 baseline](docs/BASELINE-seaweedfs-phase0.md) | Live S3 conformance and fault-harness results against the pinned SeaweedFS |
 | [Release status](docs/RELEASE_STATUS.md) | Dated MVP release notes and demo checklist |
 
 ## Contributing

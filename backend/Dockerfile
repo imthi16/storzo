@@ -1,19 +1,29 @@
+# rclone for Cloud Connect (docs/CLOUD_CONNECT.md).
+# Official v1.76.1 is built with Go 1.27.5 but still embeds golang.org/x/net v0.62.0
+# (CVE-2026-97044). No later official release exists, so this image builds a pinned
+# v1.76-stable revision that updates x/net to v0.64.0 (rclone PR 10648 / commit
+# 63e7cdf027ae093f520520b7a0e893b59ae2cbfa). The source tarball SHA-256 is checked
+# before the build. GOTOOLCHAIN=local keeps the compiler on the pinned Go image.
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS rclone
+ARG RCLONE_COMMIT=63e7cdf027ae093f520520b7a0e893b59ae2cbfa
+ARG RCLONE_SRC_SHA256=f92dca4f1cbf8b9eaddc457436aaf82532851efbc44858f011853d965ecac825
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL -o /tmp/rclone-src.tar.gz "https://github.com/rclone/rclone/archive/${RCLONE_COMMIT}.tar.gz" \
+    && echo "${RCLONE_SRC_SHA256}  /tmp/rclone-src.tar.gz" | sha256sum -c - \
+    && mkdir -p /src \
+    && tar -xzf /tmp/rclone-src.tar.gz -C /src --strip-components=1 \
+    && cd /src \
+    && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w" -o /out/rclone . \
+    && /out/rclone version \
+    && rm -rf /tmp/rclone-src.tar.gz /src
+
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 # Pick up OS security fixes published after the base image was built.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd -r -u 10001 appuser && mkdir -p /app/state && chown -R appuser:appuser /app
-# rclone for Cloud Connect (docs/CLOUD_CONNECT.md): pinned exact version, SHA-256 verified
-# against SHA256SUMS published at https://downloads.rclone.org/v1.76.0/SHA256SUMS
-ARG RCLONE_VERSION=1.76.0
-ARG RCLONE_SHA256=b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7
-RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates && \
-    curl -fsSL -o /tmp/rclone.zip "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-amd64.zip" && \
-    echo "${RCLONE_SHA256}  /tmp/rclone.zip" | sha256sum -c - && \
-    unzip -o /tmp/rclone.zip -d /tmp/rclone && \
-    install -m 0755 "/tmp/rclone/rclone-v${RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone && \
-    rm -rf /tmp/rclone.zip /tmp/rclone && apt-get purge -y curl unzip && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+COPY --from=rclone /out/rclone /usr/local/bin/rclone
 COPY requirements.lock ./
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 COPY app/ ./app/
