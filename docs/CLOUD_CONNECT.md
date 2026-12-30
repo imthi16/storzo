@@ -105,11 +105,11 @@ from a LAN S3-compatible store — and understand that this re-opens SSRF risk.
 
 ## rclone version pin
 
-`backend/Dockerfile` pins **rclone v1.76.0** (`linux-amd64` zip) and verifies
-SHA-256 `b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7`,
+`backend/Dockerfile` pins **rclone v1.76.1** (`linux-amd64` zip) and verifies
+SHA-256 `76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31`,
 taken from the official `SHA256SUMS` at
-`https://downloads.rclone.org/v1.76.0/SHA256SUMS` (fetched and checked when
-2026-11-23; no `curl | sh`). Bump version + checksum together. v1.68.2 was replaced because its binary was built with Go 1.23.3 and CI's Trivy scan reported 58 stdlib CVEs (2 critical, 56 high) in it; v1.76.0 is built with Go 1.27.3. The SHA256SUMS file and the zip come from the same host, so the pin proves integrity against a changed download, not against a compromised release.
+`https://downloads.rclone.org/v1.76.1/SHA256SUMS` (fetched and checked on
+2026-12-30; no `curl | sh`). Bump version + checksum together. v1.68.2 was replaced because its binary was built with Go 1.23.3 and CI's Trivy scan reported 58 stdlib CVEs (2 critical, 56 high) in it; v1.76.0 was built with Go 1.27.3 and later failed Trivy for the Go 1.27.5 stdlib fixes. v1.76.1 is built with Go 1.27.5. The SHA256SUMS file and the zip come from the same host, so the pin proves integrity against a changed download, not against a compromised release.
 
 ## Environment
 
