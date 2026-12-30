@@ -162,6 +162,8 @@ jobs:
         run: |
           pip install 'boto3==1.44.1'
           python scripts/gateway_e2e.py
+      - name: S3 conformance
+        run: python scripts/s3_conformance.py
       - name: Playwright
         env:
           E2E_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}

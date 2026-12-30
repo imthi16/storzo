@@ -12,7 +12,9 @@ cloud-connect endpoints).
 **Update 2026-12-03:** the owner decided to build their own engine as a real product to replace
 SeaweedFS: Rust, single node first, with branching, provenance, semantic search and ML-artifact
 dedup built in. Phases and gates: the engine plan (Phase 0 harness → durable core → full S3 →
-branching/provenance → search → ML dedup → cutover). Phase 0 is `scripts/s3_conformance.py`.
+branching/provenance → search → ML dedup → cutover). Phase 0 is the harness:
+`scripts/s3_conformance.py` and `scripts/s3_fault.py`. The SeaweedFS baseline is
+[`BASELINE-seaweedfs-phase0.md`](BASELINE-seaweedfs-phase0.md).
 README/CLAUDE.md's "not a custom storage engine" line stays until Phase 1 passes its gate.
 Sections below that say "not approved" predate this decision.
 
@@ -131,10 +133,11 @@ beyond what D5 already records (Rust reserved).
 - **Conformance suite:** the §3 operation subset as executable tests (boto3 + raw SigV4 cases),
   run against the pinned SeaweedFS through the gateway and direct. Includes metadata round-trip
   (both header cases), multipart commit/abort, presigned GET/PUT, error codes (403/404/409/501).
+  Implemented as `scripts/s3_conformance.py`. Live SeaweedFS results: `docs/BASELINE-seaweedfs-phase0.md`.
 - **Fault harness:** deterministic kill-9 during PUT/multipart-commit; torn-write simulation
   (truncate/partial flush of the data path where injectable); restart-and-verify (the existing
   `scripts/restart_integrity.py` is the seed); power-cut semantics explicitly listed as *not
-  provable in containers* without block-device fault injection.
+  provable in containers* without block-device fault injection. Implemented as `scripts/s3_fault.py`.
 - **Durability checks:** SHA-256 readback after every fault case; the scrub (§RUNBOOK) as the
   steady-state checker; fsync-behaviour probes recorded as observations, not claims (HANDOFF:
   nothing published on SeaweedFS fsync/power-loss behaviour — measure, don't assume).

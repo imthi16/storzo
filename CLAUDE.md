@@ -28,6 +28,8 @@ python3 scripts/setup_env.py        # writes .env with random secrets; never ove
 docker compose up -d --build        # UI at http://localhost:8088, S3 at http://localhost:8333 (loopback-bound)
 grep '^ADMIN_PASSWORD=' .env        # admin login password
 python3 scripts/smoke_test.py       # S3 data-plane smoke test against live stack (needs boto3)
+python3 scripts/s3_conformance.py   # Phase 0 S3 contract suite against the live gateway
+python3 scripts/s3_fault.py         # Phase 0 kill-9 / torn-write harness; restarts storage
 bash scripts/verify_restart.sh      # restart containers, check data survives
 bash scripts/demo_verify.sh         # build + smoke + restart/checksum in one go
 bash scripts/k8s_demo_install.sh    # Kubernetes demo (needs BACKEND_IMAGE / FRONTEND_IMAGE env vars, kubectl, helm)

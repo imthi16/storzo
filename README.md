@@ -301,6 +301,7 @@ Open `http://localhost:8088`. Production deployment needs TLS ingress, external 
 | [Security checklist](docs/SECURITY_CHECKLIST.md) | Requirements before production exposure |
 | [Design system](DESIGN.md) | Colors, type, components and rules of the console UI (what the CSS actually ships) |
 | [Build verification](docs/BUILD_VERIFICATION.md) | Recorded checks and outstanding validation |
+| [SeaweedFS Phase 0 baseline](docs/BASELINE-seaweedfs-phase0.md) | Live S3 conformance and fault-harness results against the pinned SeaweedFS |
 | [Release status](docs/RELEASE_STATUS.md) | Dated MVP release notes and demo checklist |
 
 ## Contributing
